@@ -55,6 +55,24 @@ app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/roadmap', roadmapRoutes);
 app.use('/api/ai', aiRoutes);
 
+// Welcome Root Route
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'success',
+    message: '🎓 Student Career Advisor Backend is live and running on Render!',
+    version: '1.0.0',
+    healthCheck: '/api/health',
+    endpoints: {
+      auth: '/api/auth',
+      profile: '/api/profile',
+      assessment: '/api/assessment',
+      recommendations: '/api/recommendations',
+      roadmap: '/api/roadmap',
+      ai: '/api/ai',
+    },
+  });
+});
+
 // Health Check API
 app.get('/api/health', (req, res) => {
   res.status(200).json({
