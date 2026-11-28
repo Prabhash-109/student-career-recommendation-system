@@ -3,6 +3,7 @@ import { useAdvisor } from '../context/AdvisorContext';
 import { useAuth } from '../context/AuthContext';
 import API from '../services/api';
 import RoadmapTimeline from '../components/RoadmapTimeline';
+import { exportRoadmapToPDF } from '../utils/pdfExport';
 import {
   Map,
   Compass,
@@ -11,13 +12,14 @@ import {
   RefreshCw,
   Award,
   BookOpen,
-  ArrowRight
+  ArrowRight,
+  Download
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const RoadmapView = () => {
   const { activeRoadmap, fetchActiveRoadmap, toggleRoadmapTask, loadingRoadmap, setIsAIChatOpen } = useAdvisor();
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const [isUpdatingDuration, setIsUpdatingDuration] = useState(false);
 
   useEffect(() => {
@@ -57,7 +59,27 @@ const RoadmapView = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          {activeRoadmap && (
+            <button
+              onClick={() => exportRoadmapToPDF(activeRoadmap, user, profile)}
+              className="btn btn-secondary btn-sm"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-active)',
+                color: 'var(--text-primary)',
+                fontWeight: 600,
+                boxShadow: '0 2px 8px rgba(99, 102, 241, 0.15)',
+              }}
+              title="Download print-ready PDF Career Dossier"
+            >
+              <Download size={16} color="var(--primary)" />
+              Export PDF
+            </button>
+          )}
           <button onClick={() => setIsAIChatOpen(true)} className="btn btn-primary btn-sm">
             <Bot size={16} /> Ask AI Copilot
           </button>

@@ -104,7 +104,6 @@ const GapAnalyzer = ({ matchAnalysis, careerRole, loading = false }) => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {filteredMatched.map((skill) => {
                 const isExpanded = expandedSkill === skill.name;
-                const resources = getSkillLearningResources(skill.name);
 
                 return (
                   <div

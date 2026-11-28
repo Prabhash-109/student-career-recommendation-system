@@ -5,14 +5,16 @@ const MatchCard = ({ recommendation, rank, onSelectRole, isSelected = false }) =
   const [showAllMissing, setShowAllMissing] = useState(false);
   const [showAllMatched, setShowAllMatched] = useState(false);
 
+  if (!recommendation) return null;
+
   const {
     careerRole,
-    matchScore,
-    skillMatchScore,
-    interestMatchScore,
+    matchScore = 0,
+    skillMatchScore = 0,
+    interestMatchScore = 0,
     matchedSkills = [],
     missingSkills = [],
-    matchReason,
+    matchReason = '',
   } = recommendation;
 
   // Medals for top 3

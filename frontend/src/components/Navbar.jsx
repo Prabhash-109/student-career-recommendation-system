@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAdvisor } from '../context/AdvisorContext';
@@ -9,11 +9,8 @@ import {
   Sparkles,
   LayoutDashboard,
   LogOut,
-  User,
   Sun,
   Moon,
-  Menu,
-  X,
   Bot
 } from 'lucide-react';
 
@@ -22,7 +19,6 @@ const Navbar = () => {
   const { theme, toggleTheme, setIsAIChatOpen } = useAdvisor();
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isActive = (path) => location.pathname === path;
 
@@ -200,64 +196,8 @@ const Navbar = () => {
             </div>
           )}
 
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="btn btn-secondary btn-sm mobile-only"
-            style={{ padding: '8px' }}
-          >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
       </div>
-
-      {/* Mobile Nav Dropdown */}
-      {mobileMenuOpen && isAuthenticated && (
-        <div style={{ padding: '16px 24px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-secondary)' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <Link
-              to="/dashboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className="btn btn-secondary btn-sm"
-              style={{ justifyContent: 'flex-start' }}
-            >
-              <LayoutDashboard size={16} /> Dashboard
-            </Link>
-            <Link
-              to="/recommendations"
-              onClick={() => setMobileMenuOpen(false)}
-              className="btn btn-secondary btn-sm"
-              style={{ justifyContent: 'flex-start' }}
-            >
-              <Compass size={16} /> Career Matches
-            </Link>
-            <Link
-              to="/roadmap"
-              onClick={() => setMobileMenuOpen(false)}
-              className="btn btn-secondary btn-sm"
-              style={{ justifyContent: 'flex-start' }}
-            >
-              <Map size={16} /> My Roadmap
-            </Link>
-            <Link
-              to="/assessment"
-              onClick={() => setMobileMenuOpen(false)}
-              className="btn btn-secondary btn-sm"
-              style={{ justifyContent: 'flex-start' }}
-            >
-              <Sparkles size={16} /> Quiz Assessment
-            </Link>
-            <Link
-              to="/profile-setup"
-              onClick={() => setMobileMenuOpen(false)}
-              className="btn btn-secondary btn-sm"
-              style={{ justifyContent: 'flex-start' }}
-            >
-              <User size={16} /> Profile & Skills Setup
-            </Link>
-          </div>
-        </div>
-      )}
     </header>
   );
 };

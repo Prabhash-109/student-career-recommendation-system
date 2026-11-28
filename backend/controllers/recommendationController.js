@@ -9,11 +9,12 @@ import { generateCareerRecommendations, calculateRoleMatch } from '../engine/rec
  */
 export const getRecommendations = async (req, res, next) => {
   try {
-    const profile = await Profile.findOne({ user: req.user._id });
+    let profile = await Profile.findOne({ user: req.user._id });
     if (!profile) {
-      return res.status(404).json({
-        success: false,
-        message: 'Profile not found. Please complete your profile and skills setup first.',
+      profile = await Profile.create({
+        user: req.user._id,
+        skills: [],
+        preferredDomains: ['Web Development'],
       });
     }
 
@@ -57,10 +58,15 @@ export const getRoleDetailWithGap = async (req, res, next) => {
 
     let matchAnalysis = null;
     if (req.user) {
-      const profile = await Profile.findOne({ user: req.user._id });
-      if (profile) {
-        matchAnalysis = calculateRoleMatch(careerRole, profile);
+      let profile = await Profile.findOne({ user: req.user._id });
+      if (!profile) {
+        profile = await Profile.create({
+          user: req.user._id,
+          skills: [],
+          preferredDomains: ['Web Development'],
+        });
       }
+      matchAnalysis = calculateRoleMatch(careerRole, profile);
     }
 
     res.status(200).json({

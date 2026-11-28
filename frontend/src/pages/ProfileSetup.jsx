@@ -36,8 +36,8 @@ const ProfileSetup = () => {
     college: '',
     branch: 'Computer Science & Engineering',
     academicYear: '3rd Year',
-    semester: 5,
-    cgpa: 8.0,
+    semester: '',
+    cgpa: '',
     preferredDomains: ['Web Development'],
     targetCareerRole: 'Full Stack Developer',
     timelineGoal: '6 Months (Standard)',
@@ -53,8 +53,8 @@ const ProfileSetup = () => {
         college: profile.college || '',
         branch: profile.branch || 'Computer Science & Engineering',
         academicYear: profile.academicYear || '3rd Year',
-        semester: profile.semester || 5,
-        cgpa: profile.cgpa || 8.0,
+        semester: profile.semester || '',
+        cgpa: profile.cgpa || '',
         preferredDomains: profile.preferredDomains?.length ? profile.preferredDomains : ['Web Development'],
         targetCareerRole: profile.targetCareerRole || 'Full Stack Developer',
         timelineGoal: profile.timelineGoal || '6 Months (Standard)',
@@ -82,7 +82,12 @@ const ProfileSetup = () => {
   const handleSaveProfile = async (proceedTo = '/assessment') => {
     setSaving(true);
     try {
-      await API.put('/profile', formData);
+      const payload = {
+        ...formData,
+        semester: formData.semester !== '' ? Number(formData.semester) : 1,
+        cgpa: formData.cgpa !== '' ? Number(formData.cgpa) : 0,
+      };
+      await API.put('/profile', payload);
       await refreshProfile();
       navigate(proceedTo);
     } catch (err) {
@@ -195,9 +200,23 @@ const ProfileSetup = () => {
                   type="number"
                   min={1}
                   max={8}
+                  placeholder="e.g. 5"
                   className="form-input"
-                  value={formData.semester}
-                  onChange={(e) => setFormData({ ...formData, semester: Number(e.target.value) })}
+                  value={formData.semester === 0 ? '' : formData.semester}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      setFormData({ ...formData, semester: '' });
+                      return;
+                    }
+                    // Strip any leading zeros (e.g. "07" -> "7")
+                    const clean = raw.replace(/^0+/, '');
+                    const val = clean === '' ? '' : parseInt(clean, 10);
+                    setFormData({
+                      ...formData,
+                      semester: val === '' ? '' : Math.min(8, Math.max(1, val)),
+                    });
+                  }}
                 />
               </div>
 
@@ -205,12 +224,22 @@ const ProfileSetup = () => {
                 <label className="form-label">Current CGPA / Academic Score (out of 10)</label>
                 <input
                   type="number"
-                  step="0.1"
+                  step="0.01"
                   min={0}
                   max={10}
+                  placeholder="e.g. 8.5"
                   className="form-input"
-                  value={formData.cgpa}
-                  onChange={(e) => setFormData({ ...formData, cgpa: Number(e.target.value) })}
+                  value={formData.cgpa === 0 ? '' : formData.cgpa}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      setFormData({ ...formData, cgpa: '' });
+                      return;
+                    }
+                    // Strip leading zeros unless it's a decimal starting with "0."
+                    const clean = raw.startsWith('0.') ? raw : raw.replace(/^0+(?=\d)/, '');
+                    setFormData({ ...formData, cgpa: clean });
+                  }}
                 />
               </div>
             </div>

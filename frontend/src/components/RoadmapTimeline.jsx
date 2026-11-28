@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
+import { useAuth } from '../context/AuthContext';
+import { exportRoadmapToPDF } from '../utils/pdfExport';
 import {
   CheckCircle2,
   Circle,
@@ -11,11 +13,13 @@ import {
   Sparkles,
   Zap,
   CheckCheck,
-  BookOpen
+  BookOpen,
+  Download
 } from 'lucide-react';
 import TaskLearningResources from './TaskLearningResources';
 
 const RoadmapTimeline = ({ roadmap, onToggleTask, onDurationChange, isUpdating }) => {
+  const { user, profile } = useAuth();
   const [expandedStages, setExpandedStages] = useState({ 1: true, 2: true, 3: true, 4: true });
 
   if (!roadmap) {
@@ -71,25 +75,49 @@ const RoadmapTimeline = ({ roadmap, onToggleTask, onDurationChange, isUpdating }
             </p>
           </div>
 
-          {/* Duration Toggle Switcher */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Timeline Pacing:</span>
-            <div className="toggle-group">
-              {[
-                { label: '⚡ 3M Fast Track', value: '3 Months (Fast-Track)' },
-                { label: '🎯 6M Standard', value: '6 Months (Standard)' },
-                { label: '📚 12M Deep', value: '12 Months (Comprehensive)' },
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  disabled={isUpdating}
-                  onClick={() => onDurationChange(opt.value)}
-                  className={`toggle-item ${timelineDuration === opt.value ? 'active' : ''}`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+          {/* Actions & Duration Toggle Switcher */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => exportRoadmapToPDF(roadmap, user, profile)}
+                className="btn btn-secondary btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: 'var(--bg-tertiary)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  padding: '6px 12px'
+                }}
+                title="Download print-ready PDF Career Dossier"
+              >
+                <Download size={14} color="var(--primary)" />
+                Export PDF
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Timeline Pacing:</span>
+              <div className="toggle-group">
+                {[
+                  { label: '⚡ 3M Fast Track', value: '3 Months (Fast-Track)' },
+                  { label: '🎯 6M Standard', value: '6 Months (Standard)' },
+                  { label: '📚 12M Deep', value: '12 Months (Comprehensive)' },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={isUpdating}
+                    onClick={() => onDurationChange(opt.value)}
+                    className={`toggle-item ${timelineDuration === opt.value ? 'active' : ''}`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

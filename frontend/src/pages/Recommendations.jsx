@@ -33,15 +33,17 @@ const Recommendations = () => {
 
   // When recommendations arrive, select the #1 top match by default without scrolling
   useEffect(() => {
-    if (recommendations && recommendations.length > 0 && !selectedRole) {
-      handleSelectRole(recommendations[0].careerRole, false);
+    if (Array.isArray(recommendations) && recommendations.length > 0 && !selectedRole) {
+      if (recommendations[0]?.careerRole) {
+        handleSelectRole(recommendations[0].careerRole, false);
+      }
     }
   }, [recommendations]);
 
   const [loadingRoleDetail, setLoadingRoleDetail] = useState(false);
 
   const handleSelectRole = async (careerRole, autoScroll = true) => {
-    if (!careerRole) return;
+    if (!careerRole || !careerRole.slug) return;
     setSelectedRole(careerRole);
     setLoadingRoleDetail(true);
     try {
@@ -66,7 +68,7 @@ const Recommendations = () => {
   };
 
   const handleGenerateRoadmap = async () => {
-    if (!selectedRole) return;
+    if (!selectedRole?._id) return;
     setGeneratingRoadmap(true);
     try {
       const res = await API.post('/roadmap/generate', {
@@ -85,10 +87,11 @@ const Recommendations = () => {
   };
 
   // Filter recommendations by domain
-  const domains = ['All', ...new Set(recommendations.map((r) => r.careerRole?.domain).filter(Boolean))];
+  const safeRecs = Array.isArray(recommendations) ? recommendations : [];
+  const domains = ['All', ...new Set(safeRecs.map((r) => r?.careerRole?.domain).filter(Boolean))];
   const filteredRecs = activeDomainFilter === 'All'
-    ? recommendations
-    : recommendations.filter((r) => r.careerRole?.domain === activeDomainFilter);
+    ? safeRecs
+    : safeRecs.filter((r) => r?.careerRole?.domain === activeDomainFilter);
 
   return (
     <div className="container" style={{ maxWidth: '1180px', paddingTop: '40px', paddingBottom: '70px' }}>
